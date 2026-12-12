@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="styles.css"> <!-- Link to the CSS file -->
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="logo">Admin Panel</div>
+        <ul>
+            <li><a href="student-registration.html">Home</a></li>
+            <li><a href="admin-login.html">Admin</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h2>Admin Login</h2>
+        <form id="login-form" class="form" onsubmit="return validateAdminLogin()">
+            <input type="email" id="adminEmail" placeholder="Enter email" required><br>
+            <input type="password" id="adminPassword" placeholder="Enter password" required><br>
+            <button type="submit" class="submit-btn">Login</button>
+        </form>
+        <p id="error-message" style="color:red; display:none;">Invalid email or password.</p>
+    </div>
+
+    <script>
+        function validateAdminLogin() {
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+
+            // Predefined admin credentials
+            const adminEmail = "admin@gmail.com";
+            const adminPassword = "admin";
+
+            if (email === adminEmail && password === adminPassword) {
+                // Redirect to the admin dashboard
+                window.location.href = "admin-dashboard.html";
+                return false; // Prevent form submission
+            } else {
+                // Display error message
+                document.getElementById('error-message').style.display = 'block';
+                return false; // Prevent form submission
+            }
+        }
+    </script>
+</body>
+</html>

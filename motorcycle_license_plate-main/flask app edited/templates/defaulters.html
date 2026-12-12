@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Helmet Defaulters</title>
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='defaulters.css') }}">
+
+</head>
+<body>
+    <h1>Helmet Defaulters</h1>
+    {% if defaulters %}
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Register Number</th>
+                <th>Department</th>
+                <th>Vehicle Number</th>
+                <th>Count</th>
+            </tr>
+            {% for defaulter in defaulters %}
+                <tr>
+                    <td>{{ defaulter["Name"]}}</td>
+                    <td>{{ defaulter["Register Number"] }}</td>
+                    <td>{{ defaulter["Department"] }}</td>
+                    <td>{{ defaulter["Bike Number"] }}</td>
+                    <td>{{ defaulter["count"]}}</td>
+                </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No defaulters found.</p>
+    {% endif %}
+</body>
+</html>

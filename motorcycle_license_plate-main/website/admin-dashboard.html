@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="logo">Admin Panel</div>
+        <ul>
+            <li><a href="student-registration.html">Home</a></li>
+            <li><a href="admin-login.html">Logout</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h2>Helmet Defaulter Tracking</h2>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <label for="filter-date">Filter by Date:</label>
+            <input type="date" id="filter-date"><br>
+
+            <label for="filter-time">Filter by Time:</label>
+            <input type="time" id="filter-time"><br>
+
+            <label for="filter-offense-count">Filter by Number of Offenses:</label>
+            <input type="number" id="filter-offense-count" min="1"><br>
+
+            <button id="apply-filters" class="submit-btn">Apply Filters</button>
+        </div>
+
+        <!-- Table of Helmet Defaulters -->
+        <table id="defaulters-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Register Number</th>
+                    <th>Bike Number</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Number of Offenses</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Defaulters data will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            loadCSVData();
+
+            // Apply filters on button click
+            document.getElementById("apply-filters").addEventListener("click", applyFilters);
+        });
+
+        // Function to load CSV data
+        function loadCSVData() {
+            fetch("../helmet_defaulters.csv")
+                .then(response => response.text())
+                .then(csvText => {
+                    let data = parseCSV(csvText);
+                    populateTable(data);
+                });
+        }
+
+        // Function to parse CSV
+        function parseCSV(csvText) {
+            let lines = csvText.split("\n");
+            let headers = lines[0].split(",");
+            let data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                let row = lines[i].split(",");
+                if (row.length === headers.length) {
+                    let defaulter = {
+                        name: row[0],
+                        registerNumber: row[1],
+                        bikeNumber: row[2],
+                        date: row[3],
+                        time: row[4],
+                        offenses: row[5]
+                    };
+                    data.push(defaulter);
+                }
+            }
+            return data;
+        }
+
+        // Function to populate the table with CSV data
+        function populateTable(data) {
+            let tableBody = document.querySelector("#defaulters-table tbody");
+            tableBody.innerHTML = "";  // Clear table
+
+            data.forEach(defaulter => {
+                let row = `<tr>
+                    <td>${defaulter.name}</td>
+                    <td>${defaulter.registerNumber}</td>
+                    <td>${defaulter.bikeNumber}</td>
+                    <td>${defaulter.date}</td>
+                    <td>${defaulter.time}</td>
+                    <td>${defaulter.offenses}</td>
+                </tr>`;
+                tableBody.insertAdjacentHTML("beforeend", row);
+            });
+        }
+
+        // Function to apply filters
+        function applyFilters() {
+            let filterDate = document.getElementById("filter-date").value;
+            let filterTime = document.getElementById("filter-time").value;
+            let filterOffenseCount = document.getElementById("filter-offense-count").value;
+
+            fetch("helmet_defaulters.csv")
+                .then(response => response.text())
+                .then(csvText => {
+                    let data = parseCSV(csvText);
+                    let filteredData = data.filter(defaulter => {
+                        return (!filterDate || defaulter.date === filterDate) &&
+                               (!filterTime || defaulter.time === filterTime) &&
+                               (!filterOffenseCount || defaulter.offenses == filterOffenseCount);
+                    });
+                    populateTable(filteredData);
+                });
+        }
+    </script>
+</body>
+</html>

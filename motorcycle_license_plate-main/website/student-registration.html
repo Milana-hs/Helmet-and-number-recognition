@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Registration</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav>
+        <div class="logo">Student Portal</div>
+        <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="admin-login.html">Admin</a></li>
+        </ul>
+    </nav>
+
+    <!-- Registration Form -->
+    <div class="container">
+        <h2>Register Student</h2>
+        <form id="student-form" class="form">
+            <input type="text" id="name" placeholder="Name" required><br>
+            <input type="text" id="registerNo" placeholder="Register Number" required><br>
+            <input type="text" id="department" placeholder="Department" required><br>
+            <input type="text" id="vehicleNo" placeholder="Vehicle Number" required><br>
+            <input type="text" id="mobile" placeholder="Mobile Number" required><br>
+            <input type="email" id="email" placeholder="Email" required><br>
+            <label>ID Card Photo:</label><br>
+            <input type="file" id="idCardPhoto" required><br>
+            <label>Student Photo:</label><br>
+            <input type="file" id="studentPhoto" required><br>
+            <button type="submit" class="submit-btn">Submit</button>
+        </form>
+    </div>
+
+    <script>
+        document.getElementById('student-form').addEventListener('submit', function(e) {
+            e.preventDefault(); // Prevent form from submitting normally
+    
+            // Collect form data
+            const name = document.getElementById('name').value;
+            const registerNo = document.getElementById('registerNo').value;
+            const department = document.getElementById('department').value;
+            const vehicleNo = document.getElementById('vehicleNo').value;
+            const mobile = document.getElementById('mobile').value;
+            const email = document.getElementById('email').value;
+    
+            // File inputs
+            const idCardPhoto = document.getElementById('idCardPhoto').files[0];
+            const studentPhoto = document.getElementById('studentPhoto').files[0];
+    
+            // Helper function to convert file to base64
+            const toBase64 = file => new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+    
+            // Handle the file inputs and store the student data
+            Promise.all([toBase64(idCardPhoto), toBase64(studentPhoto)]).then(([idCardPhotoBase64, studentPhotoBase64]) => {
+                // Create a student object
+                const student = {
+                    name,
+                    registerNo,
+                    department,
+                    vehicleNo,
+                    mobile,
+                    email,
+                    idCardPhoto: idCardPhotoBase64, // Store base64 encoded images
+                    studentPhoto: studentPhotoBase64,
+                    date: new Date().toLocaleString()
+                };
+    
+                // Save the data locally using localStorage
+                let students = localStorage.getItem('students');
+                students = students ? JSON.parse(students) : [];
+                students.push(student);
+                localStorage.setItem('students', JSON.stringify(students));
+    
+                alert("Student data saved locally!");
+                document.getElementById('student-form').reset();
+            }).catch(error => {
+                console.error("Error converting file to base64:", error);
+                alert("An error occurred while saving the data.");
+            });
+        });
+    </script>    
+</body>
+</html>
